@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Tracker &amp; Credit Manager</title>
+    <style>
+        :root {
+            --bg-color: #0d0e12;
+            --card-bg: #15171e;
+            --text-main: #ffffff;
+            --text-muted: #7e8494;
+            --border-color: #22252e;
+            
+            /* UI Theme Accents */
+            --color-balance: #3b82f6;     /* Blue */
+            --color-income: #10b981;      /* Green */
+            --color-expenses: #ec4899;    /* Pink/Magenta */
+            --color-debt: #eab308;        /* Gold/Yellow */
+            --color-warning: #f97316;     /* Orange */
+            --color-purple: #b981f6;      /* Purple Accent */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            padding: 24px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        header {
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: var(--text-main);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-excel {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--color-income);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-excel:hover {
+            background-color: rgba(16, 185, 129, 0.2);
+            border-color: var(--color-income);
+        }
+
+        .btn-backup {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--color-balance);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-backup:hover {
+            background-color: rgba(59, 130, 246, 0.2);
+            border-color: var(--color-balance);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card.b-balance { border-color: rgba(59, 130, 246, 0.4); }
+        .card.b-income { border-color: rgba(16, 185, 129, 0.4); }
+        .card.b-expenses { border-color: rgba(236, 72, 153, 0.4); }
+        .card.b-debt { border-color: rgba(234, 179, 8, 0.4); }
+
+        .card-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .card-value.balance { color: #ffffff; }
+        .card-value.income { color: var(--color-income); }
+        .card-value.expenses { color: var(--color-expenses); }
+        .card-value.debt { color: var(--color-debt); }
+
+        .card-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 992px) {
+            .main-grid {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            background-color: #1a1d26;
+            color: #ffffff;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--color-balance);
+            background-color: #1e222f;
+        }
+
+        .amount-words {
+            font-size: 12px;
+            color: var(--color-balance);
+            margin-top: 8px;
+            font-style: italic;
+            min-height: 16px;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #242835;
+            color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #2e3344;
+            border-color: #474f66;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #11131a;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Interactive Edit Inputs styling */
+        .inline-edit-input {
+            background-color: #1e222f;
+            border: 1px solid var(--color-balance);
+            color: #ffffff;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        .editable-cell {
+            cursor: pointer;
+        }
+        .editable-cell:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background-color: #1a1d26;
+            border: 1px solid #333;
+        }
+
+        /* Color Badges updated based on layout patterns */
+        .type-badge.income { color: var(--color-income); border-color: rgba(16, 185, 129, 0.3); background-color: rgba(16, 185, 129, 0.05); }
+        .type-badge.expense { color: var(--color-expenses); border-color: rgba(236, 72, 153, 0.3); background-color: rgba(236, 72, 153, 0.05); }
+        .type-badge.cc_payment { color: var(--color-debt); border-color: rgba(234, 179, 8, 0.3); background-color: rgba(234, 179, 8, 0.05); }
+        .type-badge.education, .type-badge.college_fees { color: var(--color-purple); border-color: rgba(185, 129, 246, 0.3); background-color: rgba(185, 129, 246, 0.05); }
+        .type-badge.loan { color: var(--color-warning); border-color: rgba(249, 115, 22, 0.3); background-color: rgba(249, 115, 22, 0.05); }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-badge.safe { color: var(--color-income); background-color: rgba(16, 185, 129, 0.1); }
+        .status-badge.warning { color: var(--color-warning); background-color: rgba(249, 115, 22, 0.1); }
+        .status-badge.danger { color: var(--color-expenses); background-color: rgba(236, 72, 153, 0.1); }
+
+        .date-badge {
+            font-size: 13px;
+            background-color: #1a1d26;
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: inline-block;
+        }
+        
+        .date-badge.spend-window-pill {
+            border-color: rgba(16, 185, 129, 0.4);
+            color: var(--color-income);
+            background-color: rgba(16, 185, 129, 0.04);
+        }
+        
+        .date-badge.statement-pill {
+            border-color: rgba(234, 179, 8, 0.4);
+            color: var(--color-debt);
+            background-color: rgba(234, 179, 8, 0.03);
+        }
+
+        .due-text {
+            color: var(--color-expenses);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--color-expenses);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            width: auto;
+            padding: 0;
+        }
+
+        .btn-delete:hover { text-decoration: underline; }
+        .empty-state { text-align: center; color: var(--text-muted); padding: 30px 0; font-style: italic; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="navigation-bar" style="background: #11111e; padding: 12px 20px; display: flex; gap: 20px; border-bottom: 1px solid #1e1e30; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; align-items: center; justify-content: center; z-index: 1000; position: relative; width: 100%; box-sizing: border-box;">
+  <a href="index.html" style="color: #9090b0; text-decoration: none; font-weight: 500; font-size: 13px; padding: 6px 12px; border-radius: 6px; transition: color 0.2s;" onmouseover="this.style.color='#eeeef5'" onmouseout="this.style.color='#9090b0'">📚 Study Tracker</a>
+  <a href="2.html" style="color: #9090b0; text-decoration: none; font-weight: 500; font-size: 13px; padding: 6px 12px; border-radius: 6px; transition: color 0.2s;" onmouseover="this.style.color='#eeeef5'" onmouseout="this.style.color='#9090b0'">💼 Job Tracker</a>
+  <a href="3.html" style="color: #9090b0; text-decoration: none; font-weight: 500; font-size: 13px; padding: 6px 12px; border-radius: 6px; transition: color 0.2s;" onmouseover="this.style.color='#eeeef5'" onmouseout="this.style.color='#9090b0'">🔤 Alphabet Trainer</a>
+  <a href="4.html" style="color: #eeeef5; text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 6px; background: #1e1e2e; border: 1px solid #9d8fff;">💰 Finance Dashboard</a>
+</div>
+
+    <div class="container">
+        <header>
+            <h1>Finance Tracker &amp; Credit Dashboard</h1>
+            <div class="action-buttons">
+                <button class="btn-action btn-excel" onclick="exportToExcel()">📊 Export CSV</button>
+                <button class="btn-action btn-backup" onclick="saveBakedHTML()">💾 Save &amp; Download HTML</button>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="card b-balance">
+                <div class="card-title">Total Balance</div>
+                <div id="total-balance" class="card-value balance" style="color: rgb(255, 255, 255);">₹5,000.00</div>
+            </div>
+            <div class="card b-income">
+                <div class="card-title">Total Income</div>
+                <div id="total-income" class="card-value income">₹5,000.00</div>
+            </div>
+            <div class="card b-expenses">
+                <div class="card-title">Total Expenses</div>
+                <div id="total-expenses" class="card-value expenses">₹0.00</div>
+            </div>
+            <div class="card b-debt">
+                <div class="card-title">Total Credit/Loan Owed</div>
+                <div id="total-debt" class="card-value debt">₹37,505.00</div>
+                <div id="utilization-summary" class="card-subtitle" style="color: var(--color-income);">Avg. Utilization: 6.1%</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div>
+                <div class="card" style="margin-bottom: 20px;">
+                    <h2 style="font-size: 15px; margin-bottom: 16px; font-weight: 600;">Add Transaction</h2>
+                    <form id="transaction-form">
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" placeholder="e.g., Groceries, Salary" required="">
+                        </div>
+                        <div class="form-group">
+                            <label for="amount">Amount (₹)</label>
+                            <input type="number" id="amount" step="0.01" placeholder="0.00" min="0.01" required="">
+                            <div id="amount-in-words" class="amount-words"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="type">Type</label>
+                            <input type="text" id="type" list="type-options" placeholder="Type custom element..." required="">
+                            <datalist id="type-options">
+                                <option value="Income"></option>
+                                <option value="Expense"></option>
+                                <option value="CC_Payment"></option>
+                                <option value="Education"></option>
+                                <option value="Loan"></option>
+                                <option value="ADD"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <input type="text" id="category" list="category-options" placeholder="Type custom element..." required="">
+                            <datalist id="category-options">
+                                <option value="Salary"></option>
+                                <option value="Food/Groceries"></option>
+                                <option value="Rent/Utilities"></option>
+                                <option value="Entertainment"></option>
+                                <option value="Transport"></option>
+                                <option value="College fees"></option>
+                                <option value="Land"></option>
+                                <option value="House"></option>
+                                <option value="ADD"></option>
+                            </datalist>
+                        </div>
+                        <button type="submit">Add Transaction</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 style="font-size: 15px; margin-bottom: 16px; font-weight: 600;">Setup Credit Card / Loan</h2>
+                    <form id="credit-form">
+                        <div class="form-group">
+                            <label for="cc-name">Account Name</label>
+                            <input type="text" id="cc-name" placeholder="e.g., HDFC Card, SBI Loan" required="">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cc-balance">Current Owed (₹)</label>
+                                <input type="number" id="cc-balance" placeholder="0.00" step="0.01" min="0" required="">
+                            </div>
+                            <div class="form-group">
+                                <label for="cc-limit">Total Limit (₹)</label>
+                                <input type="number" id="cc-limit" placeholder="0.00" step="0.01" min="0.01" required="">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cc-statement-day">Statement Date</label>
+                                <input type="number" id="cc-statement-day" placeholder="Day (1-31)" min="1" max="31" required="">
+                            </div>
+                            <div class="form-group">
+                                <label for="cc-due-day">Payment Due Date</label>
+                                <input type="number" id="cc-due-day" placeholder="Day (1-31)" min="1" max="31" required="">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div id="cc-window-preview" class="amount-words" style="min-height: 16px; margin-bottom: 10px; color: var(--color-balance);"></div>
+                        </div>
+
+                        <button type="submit">Register Account</button>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="card" style="margin-bottom: 20px; display: flex; flex-direction: column;">
+                    <h2 style="font-size: 15px; margin-bottom: 16px; font-weight: 600;">Credit &amp; Loan Repayment Timeline</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Account Name</th>
+                                    <th>Owed / Limit</th>
+                                    <th>Utilization %</th>
+                                    <th>Usable Spend Window</th>
+                                    <th>Statement Date</th>
+                                    <th>Due Date</th>
+                                    <th>Status / Countdown</th>
+                                    <th style="width: 50px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="credit-list"><tr>
+                    <td class="editable-cell" style="font-weight:700; color:var(--color-warning);">Rina kumar</td>
+                    <td>
+                        <span class="editable-cell" data-raw-val="30000" style="color:var(--color-purple); font-weight:600; font-size:15px; margin-bottom: 2px;">₹30,000.00</span> <span style="color:var(--text-muted)">/</span>
+                        <span class="editable-cell" data-raw-val="500000" style="color:var(--color-expenses); font-weight:600; font-size:15px;">₹5,00,000.00</span>
+                    </td>
+                    <td><span class="status-badge safe">6.0%</span></td>
+                    <td><span class="date-badge spend-window-pill">21 Jun to 20 Jul</span></td>
+                    <td><span class="date-badge statement-pill">21 Jul</span></td>
+                    <td class="editable-cell" data-raw-val="5"><span class="due-text">Day 5</span></td>
+                    <td><span class="status-badge warning">6 Days Left</span></td>
+                    <td><button class="btn-delete" onclick="deleteCreditAccount(1782750056515)">Remove</button></td>
+                </tr><tr>
+                    <td class="editable-cell" style="font-weight:700; color:var(--color-warning);">Birendra Kumar</td>
+                    <td>
+                        <span class="editable-cell" data-raw-val="7500" style="color:var(--color-purple); font-weight:600; font-size:15px; margin-bottom: 2px;">₹7,500.00</span> <span style="color:var(--text-muted)">/</span>
+                        <span class="editable-cell" data-raw-val="100000" style="color:var(--color-expenses); font-weight:600; font-size:15px;">₹1,00,000.00</span>
+                    </td>
+                    <td><span class="status-badge safe">7.5%</span></td>
+                    <td><span class="date-badge spend-window-pill">21 Jun to 20 Jul</span></td>
+                    <td><span class="date-badge statement-pill">21 Jul</span></td>
+                    <td class="editable-cell" data-raw-val="5"><span class="due-text">Day 5</span></td>
+                    <td><span class="status-badge warning">6 Days Left</span></td>
+                    <td><button class="btn-delete" onclick="deleteCreditAccount(1782750167740)">Remove</button></td>
+                </tr><tr>
+                    <td class="editable-cell" style="font-weight:700; color:var(--color-warning);">Vibhu Kumar</td>
+                    <td>
+                        <span class="editable-cell" data-raw-val="5" style="color:var(--color-purple); font-weight:600; font-size:15px; margin-bottom: 2px;">₹5.00</span> <span style="color:var(--text-muted)">/</span>
+                        <span class="editable-cell" data-raw-val="18000" style="color:var(--color-expenses); font-weight:600; font-size:15px;">₹18,000.00</span>
+                    </td>
+                    <td><span class="status-badge safe">0.0%</span></td>
+                    <td><span class="date-badge spend-window-pill">21 Jun to 20 Jul</span></td>
+                    <td><span class="date-badge statement-pill">21 Jul</span></td>
+                    <td class="editable-cell" data-raw-val="5"><span class="due-text">Day 5</span></td>
+                    <td><span class="status-badge warning">6 Days Left</span></td>
+                    <td><button class="btn-delete" onclick="deleteCreditAccount(1782750187029)">Remove</button></td>
+                </tr></tbody>
+                        </table>
+                        <div id="credit-empty-msg" class="empty-state" style="display: none;">No credit accounts or loans listed.</div>
+                    </div>
+                </div>
+
+                <div class="card" style="display: flex; flex-direction: column;">
+                    <h2 style="font-size: 15px; margin-bottom: 16px; font-weight: 600;">Transaction Ledger</h2>
+                    <div class="table-container">
+                        <table id="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th style="width: 60px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaction-list"><tr>
+                    <td class="editable-cell" style="font-weight: 500; color: var(--color-warning);">VIBHU</td>
+                    <td class="editable-cell" style="font-weight: 600; color: var(--color-purple);">POCKET MONEY</td>
+                    <td class="editable-cell" data-raw-val="Income"><span class="type-badge income">Income</span></td>
+                    <td class="editable-cell" data-raw-val="5000" style="font-weight: 700; color: var(--color-income)">
+                        ₹5,000.00
+                    </td>
+                    <td><button class="btn-delete" onclick="deleteTransaction(1782757531711)">Delete</button></td>
+                </tr><tr>
+                    <td class="editable-cell" style="font-weight: 500; color: var(--color-warning);">Pransu</td>
+                    <td class="editable-cell" style="font-weight: 600; color: var(--color-purple);">College fees</td>
+                    <td class="editable-cell" data-raw-val="Education"><span class="type-badge education">Education</span></td>
+                    <td class="editable-cell" data-raw-val="300000" style="font-weight: 700; color: var(--color-purple)">
+                        ₹3,00,000.00
+                    </td>
+                    <td><button class="btn-delete" onclick="deleteTransaction(1782750517465)">Delete</button></td>
+                </tr><tr>
+                    <td class="editable-cell" style="font-weight: 500; color: var(--color-warning);">House loan</td>
+                    <td class="editable-cell" style="font-weight: 600; color: var(--color-purple);">House</td>
+                    <td class="editable-cell" data-raw-val="Loan"><span class="type-badge loan">Loan</span></td>
+                    <td class="editable-cell" data-raw-val="250000" style="font-weight: 700; color: var(--color-warning)">
+                        ₹2,50,000.00
+                    </td>
+                    <td><button class="btn-delete" onclick="deleteTransaction(1782750451875)">Delete</button></td>
+                </tr><tr>
+                    <td class="editable-cell" style="font-weight: 500; color: var(--color-warning);">Land loan</td>
+                    <td class="editable-cell" style="font-weight: 600; color: var(--color-purple);">Land</td>
+                    <td class="editable-cell" data-raw-val="Loan"><span class="type-badge loan">Loan</span></td>
+                    <td class="editable-cell" data-raw-val="250000" style="font-weight: 700; color: var(--color-warning)">
+                        ₹2,50,000.00
+                    </td>
+                    <td><button class="btn-delete" onclick="deleteTransaction(1782750399487)">Delete</button></td>
+                </tr><tr>
+                    <td class="editable-cell" style="font-weight: 500; color: var(--color-warning);">Vibhu college fees - 2 lacs</td>
+                    <td class="editable-cell" style="font-weight: 600; color: var(--color-purple);">Education</td>
+                    <td class="editable-cell" data-raw-val="College fees"><span class="type-badge college_fees">College fees</span></td>
+                    <td class="editable-cell" data-raw-val="200000" style="font-weight: 700; color: var(--color-purple)">
+                        ₹2,00,000.00
+                    </td>
+                    <td><button class="btn-delete" onclick="deleteTransaction(1782750323487)">Delete</button></td>
+                </tr></tbody>
+                        </table>
+                        <div id="empty-msg" class="empty-state" style="display: none;">No transactions recorded yet.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script id="embedded-data" type="application/json">
+        {
+        "transactions": [
+                {
+                        "id": 1782750323487,
+                        "description": "Vibhu college fees - 2 lacs",
+                        "amount": 200000,
+                        "type": "College fees",
+                        "category": "Education"
+                },
+                {
+                        "id": 1782750399487,
+                        "description": "Land loan",
+                        "amount": 250000,
+                        "type": "Loan",
+                        "category": "Land"
+                },
+                {
+                        "id": 1782750451875,
+                        "description": "House loan",
+                        "amount": 250000,
+                        "type": "Loan",
+                        "category": "House"
+                },
+                {
+                        "id": 1782750517465,
+                        "description": "Pransu",
+                        "amount": 300000,
+                        "type": "Education",
+                        "category": "College fees"
+                },
+                {
+                        "id": 1782757531711,
+                        "description": "VIBHU",
+                        "amount": 5000,
+                        "type": "Income",
+                        "category": "POCKET MONEY"
+                }
+        ],
+        "creditAccounts": [
+                {
+                        "id": 1782750056515,
+                        "name": "Rina kumar",
+                        "balance": 30000,
+                        "limit": 500000,
+                        "statementDay": 21,
+                        "dueDay": 5
+                },
+                {
+                        "id": 1782750167740,
+                        "name": "Birendra Kumar",
+                        "balance": 7500,
+                        "limit": 100000,
+                        "statementDay": 21,
+                        "dueDay": 5
+                },
+                {
+                        "id": 1782750187029,
+                        "name": "Vibhu Kumar",
+                        "balance": 5,
+                        "limit": 18000,
+                        "statementDay": 21,
+                        "dueDay": 5
+                }
+        ]
+}
+    </script>
+
+    <script>
+        const embeddedSlot = document.getElementById('embedded-data');
+        let initialData = { transactions: [], creditAccounts: [] };
+        try {
+            initialData = JSON.parse(embeddedSlot.textContent);
+        } catch(e) {}
+
+        let transactions;
+        if (localStorage.getItem('transactions') !== null) {
+            transactions = JSON.parse(localStorage.getItem('transactions'));
+        } else {
+            transactions = initialData.transactions;
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        let creditAccounts;
+        if (localStorage.getItem('creditAccounts') !== null) {
+            creditAccounts = JSON.parse(localStorage.getItem('creditAccounts'));
+        } else {
+            creditAccounts = initialData.creditAccounts;
+            localStorage.setItem('creditAccounts', JSON.stringify(creditAccounts));
+        }
+
+        const transactionForm = document.getElementById('transaction-form');
+        const descriptionInput = document.getElementById('description');
+        const amountInput = document.getElementById('amount');
+        const amountInWordsEl = document.getElementById('amount-in-words');
+        const typeInput = document.getElementById('type');
+        const categoryInput = document.getElementById('category');
+
+        const creditForm = document.getElementById('credit-form');
+        const ccNameInput = document.getElementById('cc-name');
+        const ccBalanceInput = document.getElementById('cc-balance');
+        const ccLimitInput = document.getElementById('cc-limit');
+        const ccStatementInput = document.getElementById('cc-statement-day');
+        const ccDueInput = document.getElementById('cc-due-day');
+        const ccWindowPreviewEl = document.getElementById('cc-window-preview');
+
+        const totalBalanceEl = document.getElementById('total-balance');
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpensesEl = document.getElementById('total-expenses');
+        const totalDebtEl = document.getElementById('total-debt');
+        const utilizationSummaryEl = document.getElementById('utilization-summary');
+        
+        const transactionList = document.getElementById('transaction-list');
+        const creditList = document.getElementById('credit-list');
+        const emptyMsg = document.getElementById('empty-msg');
+        const creditEmptyMsg = document.getElementById('credit-empty-msg');
+
+        function formatCurrency(num) {
+            return '₹' + parseFloat(num).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function numberToWords(num) {
+            if (num === 0) return '';
+            let strNum = num.toFixed(2).toString();
+            let splitNum = strNum.split('.');
+            let primaryNumber = parseInt(splitNum[0]);
+            let decimalNumber = parseInt(splitNum[1]);
+
+            const singleDigits = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+            const teenDigits = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+            const doubleDigits = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+            function convertSection(n) {
+                let word = "";
+                if (n >= 100) { word += singleDigits[Math.floor(n / 100)] + " Hundred "; n %= 100; }
+                if (n >= 10 && n < 20) { word += teenDigits[n - 10] + " "; } 
+                else if (n >= 20 || n > 0) { word += doubleDigits[Math.floor(n / 10)] + " " + singleDigits[n % 10] + " "; }
+                return word.trim();
+            }
+
+            let result = "";
+            let remaining = primaryNumber;
+            if (remaining === 0) { result = "Zero "; } else {
+                if (remaining >= 10000000) { result += convertSection(Math.floor(remaining / 10000000)) + " Crore "; remaining %= 10000000; }
+                if (remaining >= 100000) { result += convertSection(Math.floor(remaining / 100000)) + " Lakh "; remaining %= 100000; }
+                if (remaining >= 1000) { result += convertSection(Math.floor(remaining / 1000)) + " Thousand "; remaining %= 1000; }
+                if (remaining > 0) { result += convertSection(remaining) + " "; }
+            }
+            result = result.trim() + " Rupees";
+            if (decimalNumber > 0) { result += " and " + convertSection(decimalNumber) + " Paisa"; }
+            return result + " Only";
+        }
+
+        amountInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            amountInWordsEl.innerText = (!isNaN(val) && val > 0) ? numberToWords(val) : '';
+        });
+
+        ccStatementInput.addEventListener('input', (e) => {
+            const day = parseInt(e.target.value);
+            if (!isNaN(day) && day >= 1 && day <= 31) {
+                const previewWindow = getUsableSpendingWindow(day);
+                ccWindowPreviewEl.innerText = `Current Cycle Window: ${previewWindow}`;
+            } else {
+                ccWindowPreviewEl.innerText = '';
+            }
+        });
+
+        function calculateDaysRemaining(targetDay) {
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            const currentMonth = today.getMonth();
+            
+            let targetDate = new Date(currentYear, currentMonth, targetDay);
+            if (today.getDate() > targetDay) {
+                targetDate = new Date(currentYear, currentMonth + 1, targetDay);
+            }
+            
+            const diffTime = targetDate - today;
+            return Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+        }
+
+        function getUsableSpendingWindow(statementDay) {
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            const currentMonth = today.getMonth();
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            
+            let cycleStartDate, cycleEndDate;
+
+            if (statementDay === 1) {
+                cycleStartDate = new Date(currentYear, currentMonth - 1, 1);
+                cycleEndDate = new Date(currentYear, currentMonth, 0);
+            } else {
+                if (today.getDate() < statementDay) {
+                    cycleStartDate = new Date(currentYear, currentMonth - 1, statementDay);
+                    cycleEndDate = new Date(currentYear, currentMonth, statementDay - 1);
+                } else {
+                    cycleStartDate = new Date(currentYear, currentMonth, statementDay);
+                    cycleEndDate = new Date(currentYear, currentMonth + 1, statementDay - 1);
+                }
+            }
+            return `${cycleStartDate.getDate()} ${monthNames[cycleStartDate.getMonth()]} to ${cycleEndDate.getDate()} ${monthNames[cycleEndDate.getMonth()]}`;
+        }
+
+        function getNextStatementDate(statementDay) {
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            const currentMonth = today.getMonth();
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            
+            let targetDate = new Date(currentYear, currentMonth, statementDay);
+            if (today.getDate() >= statementDay) {
+                targetDate = new Date(currentYear, currentMonth + 1, statementDay);
+            }
+            return `${targetDate.getDate()} ${monthNames[targetDate.getMonth()]}`;
+        }
+
+        // Inline Editing Functionality
+        function makeCellEditable(element, isTransaction, id, property, inputType = 'text') {
+            element.addEventListener('dblclick', function() {
+                if (this.querySelector('input')) return;
+
+                const originalValue = this.getAttribute('data-raw-val') || this.innerText;
+                const input = document.createElement('input');
+                input.type = inputType;
+                input.value = originalValue;
+                input.className = 'inline-edit-input';
+                
+                if(inputType === 'number') {
+                    input.step = "0.01";
+                    input.min = "0";
+                }
+
+                this.innerText = '';
+                this.appendChild(input);
+                input.focus();
+
+                const saveEdits = () => {
+                    let newValue = input.value.trim();
+                    if(inputType === 'number') {
+                        newValue = parseFloat(newValue) || 0;
+                    }
+                    
+                    if (newValue !== '' && newValue !== originalValue) {
+                        if (isTransaction) {
+                            const match = transactions.find(t => t.id === id);
+                            if (match) match[property] = newValue;
+                            localStorage.setItem('transactions', JSON.stringify(transactions));
+                        } else {
+                            const match = creditAccounts.find(c => c.id === id);
+                            if (match) match[property] = newValue;
+                            localStorage.setItem('creditAccounts', JSON.stringify(creditAccounts));
+                        }
+                        init();
+                    } else {
+                        init();
+                    }
+                };
+
+                input.addEventListener('blur', saveEdits);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') saveEdits();
+                    if (e.key === 'Escape') init();
+                });
+            });
+        }
+
+        transactionForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            let chosenType = typeInput.value.trim();
+            let chosenCategory = categoryInput.value.trim() || 'Other';
+            let parsedAmount = parseFloat(amountInput.value);
+
+            const transaction = {
+                id: Date.now(),
+                description: descriptionInput.value.trim(),
+                amount: parsedAmount,
+                type: chosenType,
+                category: chosenCategory
+            };
+
+            transactions.push(transaction);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+
+            transactionForm.reset();
+            amountInWordsEl.innerText = '';
+            init();
+        });
+
+        creditForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newAccount = {
+                id: Date.now(),
+                name: ccNameInput.value.trim(),
+                balance: parseFloat(ccBalanceInput.value),
+                limit: parseFloat(ccLimitInput.value),
+                statementDay: parseInt(ccStatementInput.value),
+                dueDay: parseInt(ccDueInput.value)
+            };
+
+            creditAccounts.push(newAccount);
+            localStorage.setItem('creditAccounts', JSON.stringify(creditAccounts));
+            
+            creditForm.reset();
+            ccWindowPreviewEl.innerText = '';
+            init();
+        });
+
+        window.deleteTransaction = function(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            init();
+        };
+
+        window.deleteCreditAccount = function(id) {
+            creditAccounts = creditAccounts.filter(acc => acc.id !== id);
+            localStorage.setItem('creditAccounts', JSON.stringify(creditAccounts));
+            init();
+        };
+
+        function getUtilizationClass(ratio) {
+            if (ratio <= 30) return 'safe';
+            if (ratio <= 75) return 'warning';
+            return 'danger';
+        }
+
+        function renderCreditAccounts() {
+            creditList.innerHTML = '';
+            if (creditAccounts.length === 0) {
+                creditEmptyMsg.style.display = 'block';
+                return;
+            }
+            creditEmptyMsg.style.display = 'none';
+
+            creditAccounts.forEach(acc => {
+                const row = document.createElement('tr');
+                const daysToDue = calculateDaysRemaining(acc.dueDay);
+                const spendWindow = getUsableSpendingWindow(acc.statementDay);
+                const statementDateText = getNextStatementDate(acc.statementDay);
+                
+                let statusClass = 'safe';
+                let alertText = `${daysToDue} days left`;
+                
+                if (acc.balance > 0) {
+                    if (daysToDue <= 3) { statusClass = 'danger'; alertText = `${daysToDue} Days Left`; }
+                    else if (daysToDue <= 7) { statusClass = 'warning'; alertText = `${daysToDue} Days Left`; }
+                } else {
+                    alertText = 'Settled';
+                }
+
+                const individualRatio = acc.limit > 0 ? ((acc.balance / acc.limit) * 100) : 0;
+                const utilBadgeClass = getUtilizationClass(individualRatio);
+
+                row.innerHTML = `
+                    <td class="editable-cell" style="font-weight:700; color:var(--color-warning);">${acc.name}</td>
+                    <td>
+                        <span class="editable-cell" data-raw-val="${acc.balance}" style="color:var(--color-purple); font-weight:600; font-size:15px; margin-bottom: 2px;">${formatCurrency(acc.balance)}</span> <span style="color:var(--text-muted)">/</span>
+                        <span class="editable-cell" data-raw-val="${acc.limit}" style="color:var(--color-expenses); font-weight:600; font-size:15px;">${formatCurrency(acc.limit)}</span>
+                    </td>
+                    <td><span class="status-badge ${utilBadgeClass}">${individualRatio.toFixed(1)}%</span></td>
+                    <td><span class="date-badge spend-window-pill">${spendWindow}</span></td>
+                    <td><span class="date-badge statement-pill">${statementDateText}</span></td>
+                    <td class="editable-cell" data-raw-val="${acc.dueDay}"><span class="due-text">Day ${acc.dueDay}</span></td>
+                    <td><span class="status-badge ${statusClass}">${alertText}</span></td>
+                    <td><button class="btn-delete" onclick="deleteCreditAccount(${acc.id})">Remove</button></td>
+                `;
+
+                makeCellEditable(row.children[0], false, acc.id, 'name');
+                makeCellEditable(row.children[1].children[0], false, acc.id, 'balance', 'number');
+                makeCellEditable(row.children[1].children[2], false, acc.id, 'limit', 'number');
+                makeCellEditable(row.children[5], false, acc.id, 'dueDay', 'number');
+
+                creditList.appendChild(row);
+            });
+        }
+
+        function renderTransactions() {
+            transactionList.innerHTML = '';
+            if (transactions.length === 0) {
+                emptyMsg.style.display = 'block';
+                return;
+            }
+            emptyMsg.style.display = 'none';
+
+            for (let i = transactions.length - 1; i >= 0; i--) {
+                const t = transactions[i];
+                const row = document.createElement('tr');
+                const cleanType = t.type.replace(/\s+/g, '_').toLowerCase();
+                
+                let badgeClass = cleanType;
+                let descriptionColor = 'var(--color-warning)'; 
+                let categoryColor = 'var(--color-purple)'; 
+
+                let amountColor = 'var(--text-main)';
+                if(cleanType === 'income') amountColor = 'var(--color-income)';
+                if(cleanType === 'expense') amountColor = 'var(--color-expenses)';
+                if(cleanType === 'cc_payment') amountColor = 'var(--color-debt)';
+                if(cleanType === 'education' || cleanType === 'college_fees') amountColor = 'var(--color-purple)';
+                if(cleanType === 'loan') amountColor = 'var(--color-warning)';
+
+                row.innerHTML = `
+                    <td class="editable-cell" style="font-weight: 500; color: ${descriptionColor};">${t.description}</td>
+                    <td class="editable-cell" style="font-weight: 600; color: ${categoryColor};">${t.category}</td>
+                    <td class="editable-cell" data-raw-val="${t.type}"><span class="type-badge ${badgeClass}">${t.type}</span></td>
+                    <td class="editable-cell" data-raw-val="${t.amount}" style="font-weight: 700; color: ${amountColor}">
+                        ${formatCurrency(t.amount)}
+                    </td>
+                    <td><button class="btn-delete" onclick="deleteTransaction(${t.id})">Delete</button></td>
+                `;
+
+                makeCellEditable(row.children[0], true, t.id, 'description');
+                makeCellEditable(row.children[1], true, t.id, 'category');
+                makeCellEditable(row.children[2], true, t.id, 'type');
+                makeCellEditable(row.children[3], true, t.id, 'amount', 'number');
+
+                transactionList.appendChild(row);
+            }
+        }
+
+        function updateDashboard() {
+            const income = transactions.filter(t => t.type.toLowerCase() === 'income').reduce((acc, t) => acc + t.amount, 0);
+            const expenses = transactions.filter(t => t.type.toLowerCase() === 'expense' || t.type.toLowerCase() === 'cc_payment').reduce((acc, t) => acc + t.amount, 0);
+            
+            const totalDebt = creditAccounts.reduce((acc, card) => acc + card.balance, 0);
+            const totalLimit = creditAccounts.reduce((acc, card) => acc + card.limit, 0);
+            const currentCashBalance = income - expenses;
+
+            totalBalanceEl.innerText = formatCurrency(currentCashBalance);
+            totalIncomeEl.innerText = formatCurrency(income);
+            totalExpensesEl.innerText = formatCurrency(expenses);
+            totalDebtEl.innerText = formatCurrency(totalDebt);
+
+            const cumulativeRatio = totalLimit > 0 ? ((totalDebt / totalLimit) * 100) : 0;
+            utilizationSummaryEl.innerText = `Avg. Utilization: ${cumulativeRatio.toFixed(1)}%`;
+            
+            if (cumulativeRatio <= 30) {
+                utilizationSummaryEl.style.color = 'var(--color-income)';
+            } else if (cumulativeRatio <= 75) {
+                utilizationSummaryEl.style.color = 'var(--color-warning)';
+            } else {
+                utilizationSummaryEl.style.color = 'var(--color-expenses)';
+            }
+
+            totalBalanceEl.style.color = currentCashBalance < 0 ? 'var(--color-expenses)' : '#ffffff';
+        }
+
+        function exportToExcel() {
+            if (transactions.length === 0 && creditAccounts.length === 0) {
+                alert("No data available to export!");
+                return;
+            }
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "=== TRANSACTION LEDGER ===\nDescription,Category,Type,Amount (INR)\n";
+            transactions.forEach(t => {
+                csvContent += `"${t.description}","${t.category}","${t.type}",${t.amount}\n`;
+            });
+            csvContent += "\n\n=== CREDIT ACCOUNTS TIMELINE ===\nAccount Name,Owed (INR),Total Limit (INR),Utilization %,Statement Day,Due Day\n";
+            creditAccounts.forEach(acc => {
+                let ratio = acc.limit > 0 ? ((acc.balance / acc.limit) * 100).toFixed(1) : 0;
+                csvContent += `"${acc.name}",${acc.balance},${acc.limit},${ratio}%,${acc.statementDay},${acc.dueDay}\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Finance_Export_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function saveBakedHTML() {
+            const currentFullHTML = document.documentElement.outerHTML;
+            const stateObject = {
+                transactions: transactions,
+                creditAccounts: creditAccounts
+            };
+            const updatedJSONString = JSON.stringify(stateObject, null, 8);
+
+            const targetDOMRegex = /<script id="embedded-data" type="application\/json">[\s\S]*?<\/script>/;
+            const substitutionString = `<script id="embedded-data" type="application/json">\n        ${updatedJSONString.trim()}\n    <\/script>`;
+            
+            const newlyBakedHTMLContent = "<!DOCTYPE html>\n" + currentFullHTML.replace(targetDOMRegex, substitutionString);
+
+            const blobObj = new Blob([newlyBakedHTMLContent], { type: "text/html;charset=utf-8" });
+            const temporaryDownloadAnchor = document.createElement("a");
+            temporaryDownloadAnchor.href = URL.createObjectURL(blobObj);
+            temporaryDownloadAnchor.download = "FINANCE_TRACKER_UPDATED.html";
+            
+            document.body.appendChild(temporaryDownloadAnchor);
+            temporaryDownloadAnchor.click();
+            document.body.removeChild(temporaryDownloadAnchor);
+        }
+
+        function init() {
+            renderCreditAccounts();
+            renderTransactions();
+            updateDashboard();
+        }
+
+        init();
+    </script>
+
+</body></html>

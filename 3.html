@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alphabet Coding-Decoding Trainer — VK</title>
+<style>
+:root {
+  --color-background-primary: #080810;
+  --color-background-secondary: #0f0f1a;
+  --color-background-danger: #1a0d0d;
+  --color-text-primary: #eeeef5;
+  --color-text-secondary: #9090b0;
+  --color-text-tertiary: #555575;
+  --color-text-info: #5aa8f0;
+  --color-text-danger: #e07878;
+  --color-text-success: #4ecb71;
+  --color-border-info: #102840;
+  --color-border-tertiary: #1e1e30;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-background-primary: #f4f4f8;
+    --color-background-secondary: #ffffff;
+    --color-background-danger: #fff0f0;
+    --color-text-primary: #18181e;
+    --color-text-secondary: #55557a;
+    --color-text-tertiary: #9090b0;
+    --color-text-info: #1a6fc0;
+    --color-text-danger: #c03030;
+    --color-text-success: #1e8c45;
+    --color-border-info: #90b8f0;
+    --color-border-tertiary: #dddde8;
+  }
+}
+
+body {
+  background-color: var(--color-background-primary);
+  color: var(--color-text-primary);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 0 0 40px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 16px;
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--color-border-tertiary);
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+button:hover {
+  background: var(--color-border-tertiary);
+  border-color: var(--color-text-secondary);
+}
+input[type="text"] {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--color-border-tertiary);
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+  outline: none;
+  transition: all 0.2s;
+}
+input[type="text"]:focus {
+  border-color: var(--color-text-info);
+  box-shadow: 0 0 0 3px rgba(90, 168, 240, 0.15);
+}
+#setup, #test, #summary {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.cat-forward{--accent-bg:#E6F1FB;--accent-text:#0C447C;--accent-sub:#185FA5;--accent-border:#185FA5;}
+.cat-reverse{--accent-bg:#FAECE7;--accent-text:#712B13;--accent-sub:#993C1D;--accent-border:#993C1D;}
+.cat-opposite{--accent-bg:#EEEDFE;--accent-text:#3C3489;--accent-sub:#534AB7;--accent-border:#534AB7;}
+.cat-mixed{--accent-bg:#F1EFE8;--accent-text:#444441;--accent-sub:#5F5E5A;--accent-border:#5F5E5A;}
+.cat-teal{--accent-bg:#E1F5EE;--accent-text:#085041;--accent-sub:#0F6E56;--accent-border:#0F6E56;}
+.cat-amber{--accent-bg:#FAEEDA;--accent-text:#633806;--accent-sub:#854F0B;--accent-border:#854F0B;}
+@media (prefers-color-scheme: dark){
+.cat-forward{--accent-bg:#0C447C;--accent-text:#B5D4F4;--accent-sub:#85B7EB;--accent-border:#85B7EB;}
+.cat-reverse{--accent-bg:#712B13;--accent-text:#F5C4B3;--accent-sub:#F0997B;--accent-border:#F0997B;}
+.cat-opposite{--accent-bg:#3C3489;--accent-text:#CECBF6;--accent-sub:#AFA9EC;--accent-border:#AFA9EC;}
+.cat-mixed{--accent-bg:#444441;--accent-text:#D3D1C7;--accent-sub:#B4B2A9;--accent-border:#B4B2A9;}
+.cat-teal{--accent-bg:#085041;--accent-text:#9FE1CB;--accent-sub:#5DCAA5;--accent-border:#5DCAA5;}
+.cat-amber{--accent-bg:#633806;--accent-text:#FAC775;--accent-sub:#EF9F27;--accent-border:#EF9F27;}
+}
+.modeBtn.selected{border:2px solid var(--accent-border); background:var(--accent-bg); color:var(--accent-text);}
+.durBtn.selected{border-color:var(--color-border-info); color:var(--color-text-info);}
+.qCard{background:var(--accent-bg); border-radius:var(--border-radius-lg); padding:2rem 1rem; display:flex; flex-direction:column; align-items:center; gap:10px; transition:background 0.15s;}
+.qCard .qNum{color:var(--accent-text); font-size:48px; font-weight:500;}
+.badge{display:inline-block; background:var(--accent-bg); color:var(--accent-text); font-size:12px; padding:4px 12px; border-radius:var(--border-radius-md);}
+.metricCard{background:var(--accent-bg); border-radius:var(--border-radius-md); padding:1rem;}
+.metricCard .lbl{color:var(--accent-sub); font-size:13px; margin:0 0 4px;}
+.metricCard .val{color:var(--accent-text); font-size:24px; font-weight:500; margin:0;}
+</style>
+</head>
+<body>
+
+<div class="navigation-bar" style="background: #11111e; padding: 12px 20px; display: flex; gap: 20px; border-bottom: 1px solid #1e1e30; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; align-items: center; justify-content: center; z-index: 1000; position: relative; width: 100%; box-sizing: border-box;">
+  <a href="index.html" style="color: #9090b0; text-decoration: none; font-weight: 500; font-size: 13px; padding: 6px 12px; border-radius: 6px; transition: color 0.2s;" onmouseover="this.style.color='#eeeef5'" onmouseout="this.style.color='#9090b0'">📚 Study Tracker</a>
+  <a href="2.html" style="color: #9090b0; text-decoration: none; font-weight: 500; font-size: 13px; padding: 6px 12px; border-radius: 6px; transition: color 0.2s;" onmouseover="this.style.color='#eeeef5'" onmouseout="this.style.color='#9090b0'">💼 Job Tracker</a>
+  <a href="3.html" style="color: #eeeef5; text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 6px; background: #1e1e2e; border: 1px solid #9d8fff;">🔤 Alphabet Trainer</a>
+  <a href="4.html" style="color: #9090b0; text-decoration: none; font-weight: 500; font-size: 13px; padding: 6px 12px; border-radius: 6px; transition: color 0.2s;" onmouseover="this.style.color='#eeeef5'" onmouseout="this.style.color='#9090b0'">💰 Finance Dashboard</a>
+</div>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Interactive trainer for alphabet coding-decoding — forward (A=1), reverse (Z=1), and opposite letter pairs — with practice and timed speed-test modes, saved personal bests, and accuracy/speed tracking.</h2>
+
+<div id="setup" style="display:flex; flex-direction:column; gap:1.25rem; max-width:520px; margin:0 auto;">
+  <div style="display:flex; flex-direction:column; gap:8px;">
+    <label style="font-size:13px; color:var(--color-text-secondary);">Question type</label>
+    <div id="modeBtns" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button data-mode="forward" class="modeBtn cat-forward" style="flex:1; min-width:120px;">Forward (A=1)</button>
+      <button data-mode="reverse" class="modeBtn cat-reverse" style="flex:1; min-width:120px;">Reverse (Z=1)</button>
+      <button data-mode="opposite" class="modeBtn cat-opposite" style="flex:1; min-width:120px;">Opposite pairs (A↔Z)</button>
+      <button data-mode="mixed" class="modeBtn cat-mixed" style="flex:1; min-width:120px;">All mixed</button>
+    </div>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:8px;">
+    <label style="font-size:13px; color:var(--color-text-secondary);">Duration</label>
+    <div id="durBtns" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button data-dur="30" class="durBtn" style="flex:1; min-width:90px;">30 sec</button>
+      <button data-dur="60" class="durBtn" style="flex:1; min-width:90px;">60 sec</button>
+      <button data-dur="120" class="durBtn" style="flex:1; min-width:90px;">120 sec</button>
+      <button data-dur="0" class="durBtn" style="flex:1; min-width:90px;">Practice (no timer)</button>
+    </div>
+  </div>
+  <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem; display:flex; flex-direction:column; gap:4px;">
+    <span id="bestInfo" style="font-size:13px; color:var(--color-text-secondary);">Loading your best...</span>
+    <span id="lifetimeInfo" style="font-size:12px; color:var(--color-text-tertiary);"></span>
+  </div>
+  <button id="startBtn" style="margin-top:4px; padding:10px; font-weight:500; border:2px solid var(--color-border-info); color:var(--color-text-info);">Start test</button>
+  <button id="resetBtn" style="font-size:12px; padding:6px; align-self:flex-start; border:none; background:none; color:var(--color-text-tertiary);">Reset my saved stats</button>
+</div>
+
+<div id="test" style="display:none; flex-direction:column; gap:1rem; max-width:520px; margin:0 auto;">
+  <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--color-text-secondary);">
+    <span id="timerLabel">Time left: 30s</span>
+    <span id="liveScore">Correct: 0 / 0</span>
+    <span id="liveAccuracy">0% accuracy</span>
+    <span id="liveStreak">Streak: 0</span>
+  </div>
+
+  <div id="timerBarWrap" style="height:4px; background:var(--color-background-secondary); border-radius:4px; overflow:hidden;">
+    <div id="timerBar" style="height:100%; background:var(--color-border-info); width:100%; transition:width 1s linear;"></div>
+  </div>
+
+  <div id="qCard" class="qCard cat-mixed">
+    <span id="typeBadge" class="badge cat-mixed">Mixed</span>
+    <span id="questionPrompt" style="font-size:13px; color:var(--color-text-secondary); text-align:center;">What number is this letter?</span>
+    <span id="questionText" class="qNum">A</span>
+  </div>
+
+  <div style="display:flex; gap:8px; align-items:center;">
+    <input id="answerInput" type="text" autocomplete="off" placeholder="Type your answer and press enter" style="flex:1;" />
+    <button id="stopBtn" style="white-space:nowrap;">Stop</button>
+  </div>
+
+  <div id="feedback" style="min-height:20px; font-size:14px; text-align:center;"></div>
+</div>
+
+<div id="summary" style="display:none; flex-direction:column; gap:1.25rem; max-width:520px; margin:0 auto;">
+  <div style="display:flex; justify-content:center;">
+    <span id="bestBanner" class="badge" style="display:none;"></span>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px;">
+    <div class="metricCard cat-teal">
+      <p class="lbl">Accuracy</p>
+      <p id="statAccuracy" class="val">0%</p>
+    </div>
+    <div class="metricCard cat-amber">
+      <p class="lbl">Speed</p>
+      <p id="statSpeed" class="val">0 / min</p>
+    </div>
+    <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:1rem;">
+      <p style="font-size:13px; color:var(--color-text-secondary); margin:0 0 4px;">Correct / total</p>
+      <p id="statCorrect" style="font-size:24px; font-weight:500; margin:0;">0 / 0</p>
+    </div>
+    <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:1rem;">
+      <p style="font-size:13px; color:var(--color-text-secondary); margin:0 0 4px;">Avg time / question</p>
+      <p id="statAvgTime" style="font-size:24px; font-weight:500; margin:0;">0s</p>
+    </div>
+    <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:1rem;">
+      <p style="font-size:13px; color:var(--color-text-secondary); margin:0 0 4px;">Best streak</p>
+      <p id="statStreak" style="font-size:24px; font-weight:500; margin:0;">0</p>
+    </div>
+    <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:1rem;">
+      <p style="font-size:13px; color:var(--color-text-secondary); margin:0 0 4px;">Fastest correct answer</p>
+      <p id="statFastest" style="font-size:24px; font-weight:500; margin:0;">-</p>
+    </div>
+  </div>
+  <div id="missedWrap" style="display:none; background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:1rem;">
+    <p style="font-size:13px; color:var(--color-text-secondary); margin:0 0 8px;">Letters/numbers you missed</p>
+    <div id="missedList" style="font-size:14px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+  </div>
+  <p id="lifetimeSummary" style="font-size:12px; color:var(--color-text-tertiary); text-align:center; margin:0;"></p>
+  <div style="display:flex; gap:8px;">
+    <button id="retryBtn" style="flex:1;">Try again</button>
+    <button id="tipsBtn" style="flex:1;">Get tips to improve ↗</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var modeBtns = document.querySelectorAll('.modeBtn');
+  var durBtns = document.querySelectorAll('.durBtn');
+  var selectedMode = 'mixed';
+  var selectedDur = 30;
+
+  var setupEl = document.getElementById('setup');
+  var testEl = document.getElementById('test');
+  var summaryEl = document.getElementById('summary');
+  var qCard = document.getElementById('qCard');
+  var typeBadge = document.getElementById('typeBadge');
+  var questionPrompt = document.getElementById('questionPrompt');
+  var questionText = document.getElementById('questionText');
+  var answerInput = document.getElementById('answerInput');
+  var feedback = document.getElementById('feedback');
+  var timerLabel = document.getElementById('timerLabel');
+  var liveScore = document.getElementById('liveScore');
+  var liveAccuracy = document.getElementById('liveAccuracy');
+  var liveStreak = document.getElementById('liveStreak');
+  var timerBar = document.getElementById('timerBar');
+  var timerBarWrap = document.getElementById('timerBarWrap');
+  var bestInfoEl = document.getElementById('bestInfo');
+  var lifetimeInfoEl = document.getElementById('lifetimeInfo');
+  var resetBtn = document.getElementById('resetBtn');
+  var bestBanner = document.getElementById('bestBanner');
+
+  var total=0, correct=0, streak=0, bestStreak=0;
+  var times=[]; var correctTimes=[];
+  var missed=[];
+  var timeLeft=0; var practiceMode=false; var timerId=null; var qStart=0;
+  var currentQ=null; var lastKey=null;
+
+  function letterAt(pos){ return String.fromCharCode(64+pos); }
+  function reversePos(pos){ return 27-pos; }
+  function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+  async function getJSON(key){
+    try{
+      var r = localStorage.getItem(key);
+      return r ? JSON.parse(r) : null;
+    }catch(e){ return null; }
+  }
+  async function setJSON(key, obj){
+    try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){}
+  }
+
+  async function updateBestDisplay(){
+    bestInfoEl.textContent='Loading your best for this setup...';
+    var best = await getJSON('pbest:'+selectedMode+':'+selectedDur);
+    if(best){
+      bestInfoEl.textContent='Your best here: '+best.accuracy+'% accuracy, '+best.speed+' q/min';
+    } else {
+      bestInfoEl.textContent='No saved record yet for this setup — set the first one.';
+    }
+  }
+  async function updateLifetime(){
+    var lt = await getJSON('lifetime_total');
+    var count = lt && lt.count ? lt.count : 0;
+    lifetimeInfoEl.textContent='Lifetime questions answered: '+count;
+  }
+
+  modeBtns.forEach(function(b){
+    if(b.dataset.mode===selectedMode) b.classList.add('selected');
+    b.addEventListener('click', function(){
+      modeBtns.forEach(function(x){x.classList.remove('selected');});
+      b.classList.add('selected');
+      selectedMode = b.dataset.mode;
+      updateBestDisplay();
+    });
+  });
+  durBtns.forEach(function(b){
+    if(parseInt(b.dataset.dur)===selectedDur) b.classList.add('selected');
+    b.addEventListener('click', function(){
+      durBtns.forEach(function(x){x.classList.remove('selected');});
+      b.classList.add('selected');
+      selectedDur = parseInt(b.dataset.dur);
+      updateBestDisplay();
+    });
+  });
+
+  function newQuestion(){
+    var subType = selectedMode;
+    if(subType==='mixed'){
+      var arr=['forward','reverse','opposite'];
+      subType = arr[Math.floor(Math.random()*3)];
+    }
+    var pos = Math.floor(Math.random()*26)+1;
+    var key = subType+pos;
+    var tries=0;
+    while(key===lastKey && tries<5){ pos = Math.floor(Math.random()*26)+1; key=subType+pos; tries++; }
+    lastKey = key;
+
+    var prompt, display, answerType, correctAnswer;
+
+    if(subType==='forward'){
+      var dir = Math.random()<0.5 ? 'encode' : 'decode';
+      if(dir==='encode'){
+        prompt='What number is this letter? (A=1, Z=26)';
+        display=letterAt(pos);
+        answerType='number'; correctAnswer=String(pos);
+      } else {
+        prompt='What letter is this number? (A=1, Z=26)';
+        display=String(pos);
+        answerType='letter'; correctAnswer=letterAt(pos);
+      }
+    } else if(subType==='reverse'){
+      var dir2 = Math.random()<0.5 ? 'encode' : 'decode';
+      var rpos = reversePos(pos);
+      if(dir2==='encode'){
+        prompt='What number is this letter? (Z=1, A=26)';
+        display=letterAt(pos);
+        answerType='number'; correctAnswer=String(rpos);
+      } else {
+        prompt='What letter is this number? (Z=1, A=26)';
+        display=String(rpos);
+        answerType='letter'; correctAnswer=letterAt(pos);
+      }
+    } else {
+      prompt='What is the opposite (mirror) letter? (A↔Z, B↔Y...)';
+      display=letterAt(pos);
+      answerType='letter'; correctAnswer=letterAt(reversePos(pos));
+    }
+
+    currentQ = {prompt:prompt, display:display, answerType:answerType, correctAnswer:correctAnswer};
+    qCard.className = 'qCard cat-'+subType;
+    typeBadge.className = 'badge cat-'+subType;
+    typeBadge.textContent = cap(subType);
+    questionPrompt.textContent = prompt;
+    questionText.textContent = display;
+    qStart = Date.now();
+    answerInput.value='';
+    answerInput.focus();
+  }
+
+  function checkAnswer(){
+    if(!currentQ) return;
+    var raw = answerInput.value.trim();
+    if(raw==='') return;
+    var elapsed = (Date.now()-qStart)/1000;
+    total++;
+    times.push(elapsed);
+    var isCorrect=false;
+    if(currentQ.answerType==='number'){
+      isCorrect = parseInt(raw)===parseInt(currentQ.correctAnswer);
+    } else {
+      isCorrect = raw.toUpperCase()===currentQ.correctAnswer;
+    }
+    if(isCorrect){
+      correct++; streak++; bestStreak=Math.max(bestStreak,streak);
+      correctTimes.push(elapsed);
+      feedback.textContent='Correct';
+      feedback.style.color='var(--color-text-success)';
+    } else {
+      streak=0;
+      feedback.textContent='Incorrect — answer was '+currentQ.correctAnswer;
+      feedback.style.color='var(--color-text-danger)';
+      missed.push(currentQ.display+' → '+currentQ.correctAnswer);
+    }
+    var acc = total>0 ? Math.round((correct/total)*1000)/10 : 0;
+    liveScore.textContent='Correct: '+correct+' / '+total;
+    liveAccuracy.textContent=acc+'% accuracy';
+    liveStreak.textContent='Streak: '+streak;
+    newQuestion();
+  }
+
+  answerInput.addEventListener('keydown', function(e){
+    if(e.key==='Enter') checkAnswer();
+  });
+
+  function startTest(){
+    total=0; correct=0; streak=0; bestStreak=0; times=[]; correctTimes=[]; missed=[]; lastKey=null;
+    setupEl.style.display='none';
+    summaryEl.style.display='none';
+    testEl.style.display='flex';
+    feedback.textContent='';
+    liveScore.textContent='Correct: 0 / 0';
+    liveAccuracy.textContent='0% accuracy';
+    liveStreak.textContent='Streak: 0';
+    practiceMode = selectedDur===0;
+    if(practiceMode){
+      timerLabel.textContent='Practice mode';
+      timerBarWrap.style.display='none';
+    } else {
+      timerBarWrap.style.display='block';
+      timeLeft=selectedDur;
+      timerLabel.textContent='Time left: '+timeLeft+'s';
+      timerBar.style.transition='none';
+      timerBar.style.width='100%';
+      timerId = setInterval(function(){
+        timeLeft--;
+        timerLabel.textContent='Time left: '+timeLeft+'s';
+        timerBar.style.transition='width 1s linear';
+        timerBar.style.width=Math.max(0,(timeLeft/selectedDur*100))+'%';
+        if(timeLeft<=0){
+          clearInterval(timerId);
+          finishTest();
+        }
+      },1000);
+    }
+    newQuestion();
+  }
+
+  async function finishTest(){
+    testEl.style.display='none';
+    summaryEl.style.display='flex';
+    var accuracy = total>0 ? Math.round((correct/total)*1000)/10 : 0;
+    var avgTime = times.length>0 ? (times.reduce(function(a,b){return a+b;},0)/times.length) : 0;
+    var fastest = correctTimes.length>0 ? Math.min.apply(null,correctTimes) : null;
+    var durationUsed = practiceMode ? (times.reduce(function(a,b){return a+b;},0)) : selectedDur;
+    var speed = durationUsed>0 ? Math.round((total/durationUsed)*60*10)/10 : 0;
+
+    document.getElementById('statAccuracy').textContent = accuracy+'%';
+    document.getElementById('statAvgTime').textContent = avgTime.toFixed(1)+'s';
+    document.getElementById('statCorrect').textContent = correct+' / '+total;
+    document.getElementById('statSpeed').textContent = speed+' / min';
+    document.getElementById('statStreak').textContent = bestStreak;
+    document.getElementById('statFastest').textContent = fastest!==null ? fastest.toFixed(1)+'s' : '-';
+
+    var missedWrap = document.getElementById('missedWrap');
+    var missedList = document.getElementById('missedList');
+    missedList.innerHTML='';
+    if(missed.length>0){
+      missedWrap.style.display='block';
+      missed.slice(0,20).forEach(function(m){
+        var chip = document.createElement('span');
+        chip.style.background='var(--color-background-danger)';
+        chip.style.color='var(--color-text-danger)';
+        chip.style.padding='4px 10px';
+        chip.style.borderRadius='var(--border-radius-md)';
+        chip.style.fontSize='13px';
+        chip.textContent=m;
+        missedList.appendChild(chip);
+      });
+    } else {
+      missedWrap.style.display='none';
+    }
+
+    var key = 'pbest:'+selectedMode+':'+selectedDur;
+    var prevBest = await getJSON(key);
+    if(total>0 && (!prevBest || accuracy>prevBest.accuracy || (accuracy===prevBest.accuracy && speed>prevBest.speed))){
+      await setJSON(key, {accuracy:accuracy, speed:speed, correct:correct, total:total});
+      bestBanner.className='badge cat-teal';
+      bestBanner.style.display='inline-block';
+      bestBanner.textContent='New personal best for this setup';
+    } else if(prevBest){
+      bestBanner.className='badge cat-mixed';
+      bestBanner.style.display='inline-block';
+      bestBanner.textContent='Your best here: '+prevBest.accuracy+'% · '+prevBest.speed+' q/min';
+    } else {
+      bestBanner.style.display='none';
+    }
+
+    var lt = await getJSON('lifetime_total');
+    var newCount = (lt && lt.count ? lt.count : 0) + total;
+    await setJSON('lifetime_total', {count:newCount});
+    document.getElementById('lifetimeSummary').textContent='Lifetime questions answered: '+newCount;
+  }
+
+  document.getElementById('startBtn').addEventListener('click', startTest);
+  document.getElementById('stopBtn').addEventListener('click', function(){
+    if(timerId) clearInterval(timerId);
+    finishTest();
+  });
+  document.getElementById('retryBtn').addEventListener('click', function(){
+    summaryEl.style.display='none';
+    setupEl.style.display='flex';
+    updateBestDisplay();
+    updateLifetime();
+  });
+  document.getElementById('tipsBtn').addEventListener('click', function(){
+    sendPrompt('Give me practice tips and memory tricks to get faster and more accurate at alphabet coding-decoding (forward, reverse, and opposite letter pairs) reasoning questions.');
+  });
+
+  var resetConfirming=false; var resetTimeout=null;
+  resetBtn.addEventListener('click', function(){
+    if(!resetConfirming){
+      resetConfirming=true;
+      resetBtn.textContent='Click again to confirm reset';
+      resetBtn.style.color='var(--color-text-danger)';
+      resetTimeout=setTimeout(function(){
+        resetConfirming=false;
+        resetBtn.textContent='Reset my saved stats';
+        resetBtn.style.color='var(--color-text-tertiary)';
+      },4000);
+    } else {
+      clearTimeout(resetTimeout);
+      resetConfirming=false;
+      resetBtn.textContent='Reset my saved stats';
+      resetBtn.style.color='var(--color-text-tertiary)';
+      (async function(){
+        try{
+          for(var i = localStorage.length - 1; i >= 0; i--){
+            var key = localStorage.key(i);
+            if(key && key.startsWith('pbest:')){
+              localStorage.removeItem(key);
+            }
+          }
+        }catch(e){}
+        try{ localStorage.removeItem('lifetime_total'); }catch(e){}
+        updateBestDisplay();
+        updateLifetime();
+      })();
+    }
+  });
+
+  updateBestDisplay();
+  updateLifetime();
+})();
+</script>
+</body>
+</html>
